@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gatehouse Ledger — Regitube Keep</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Nothing+You+Could+Do&family=Reenie+Beanie&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --void: #020409;
+      --paper-top: #0b1426;
+      --paper-mid: #080f1e;
+      --paper-bot: #050a14;
+      --ink-main: #b7cde6;
+      --ink-faded: #6885a8;
+      --ink-blot: #030711;
+      --mx: 50%;
+      --my: 35%;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 50% 20%, #091326 0%, #03060d 55%, #010205 100%);
+      color: var(--ink-main);
+      overflow-x: hidden;
+      font-family: 'Caveat', 'Bradley Hand', 'Segoe Script', cursive;
+    }
+
+    /* Dim lantern / moonlight tracking vignette */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at var(--mx) var(--my), rgba(115, 175, 245, 0.085) 0%, transparent 38%),
+        radial-gradient(ellipse at center, transparent 40%, rgba(1, 2, 6, 0.9) 100%);
+      z-index: 20;
+      animation: lanternBreath 7s ease-in-out infinite;
+    }
+
+    @keyframes lanternBreath {
+      0%, 100% { opacity: 0.92; }
+      50% { opacity: 1; }
+    }
+
+    .desk {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(24px, 5vw, 56px) clamp(12px, 3vw, 28px) 70px;
+      position: relative;
+    }
+
+    .motes {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      background-image:
+        radial-gradient(1px 1px at 15% 22%, rgba(180, 215, 255, 0.16), transparent),
+        radial-gradient(1.5px 1.5px at 78% 18%, rgba(150, 195, 255, 0.12), transparent),
+        radial-gradient(1px 1px at 42% 68%, rgba(180, 215, 255, 0.14), transparent),
+        radial-gradient(1.2px 1.2px at 88% 79%, rgba(140, 185, 245, 0.11), transparent),
+        radial-gradient(1px 1px at 26% 88%, rgba(180, 215, 255, 0.13), transparent);
+      animation: drift 18s linear infinite alternate;
+    }
+
+    @keyframes drift {
+      from { transform: translateY(0px) translateX(0px); }
+      to { transform: translateY(-14px) translateX(8px); }
+    }
+
+    .journal-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 780px;
+      transform: rotate(0.55deg);
+      filter: drop-shadow(0 28px 50px rgba(0, 0, 0, 0.92));
+    }
+
+    .journal-page {
+      position: relative;
+      padding: clamp(36px, 6vw, 62px) clamp(28px, 6vw, 64px) clamp(54px, 7vw, 76px) clamp(48px, 8vw, 86px);
+      background:
+        radial-gradient(circle at 84% 14%, rgba(28, 62, 118, 0.22) 0%, rgba(12, 27, 56, 0.08) 18%, transparent 34%),
+        radial-gradient(circle at 18% 82%, rgba(18, 45, 92, 0.24) 0%, transparent 28%),
+        radial-gradient(ellipse at 65% 60%, rgba(5, 10, 22, 0.45) 0%, transparent 45%),
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 31px,
+          rgba(125, 170, 230, 0.07) 32px
+        ),
+        linear-gradient(168deg, var(--paper-top) 0%, var(--paper-mid) 54%, var(--paper-bot) 100%);
+      border-left: 3px solid rgba(90, 130, 185, 0.14);
+      box-shadow:
+        inset 18px 0 36px rgba(2, 5, 12, 0.75),
+        inset -10px -14px 40px rgba(2, 4, 10, 0.8),
+        inset 0 0 0 1px rgba(120, 165, 220, 0.1);
+      clip-path: polygon(
+        0% 0.6%, 6% 0%, 14% 0.8%, 27% 0.2%, 39% 0.9%, 52% 0.1%, 67% 0.7%, 81% 0%, 93% 0.6%, 100% 0.2%,
+        99.6% 14%, 100% 29%, 99.3% 44%, 99.9% 61%, 99.4% 78%, 100% 91%, 99.5% 99.2%,
+        91% 100%, 79% 99.1%, 66% 99.8%, 51% 99.2%, 35% 100%, 21% 99.3%, 9% 99.9%, 0.4% 99.1%,
+        0% 84%, 0.6% 68%, 0.1% 52%, 0.5% 36%, 0% 18%
+      );
+    }
+
+    .paper-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.24;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+    }
+
+    .margin-rule {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: clamp(32px, 5.5vw, 56px);
+      width: 1px;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(95, 148, 215, 0.22) 8%,
+        rgba(95, 148, 215, 0.18) 88%,
+        transparent 100%
+      );
+      pointer-events: none;
+    }
+
+    .binding-holes {
+      position: absolute;
+      left: 11px;
+      top: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      padding: 40px 0;
+      pointer-events: none;
+    }
+
+    .hole {
+      width: 10px;
+      height: 12px;
+      border-radius: 50%;
+      background: #020409;
+      box-shadow:
+        inset 1px 2px 3px rgba(0, 0, 0, 0.95),
+        0 0 0 1.5px rgba(100, 145, 200, 0.14);
+    }
+
+    .fold-crease {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 53%;
+      height: 2px;
+      background: linear-gradient(
+        to right,
+        transparent,
+        rgba(2, 4, 10, 0.65) 15%,
+        rgba(140, 185, 240, 0.08) 50%,
+        rgba(2, 4, 10, 0.6) 85%,
+        transparent
+      );
+      transform: rotate(-0.5deg);
+      pointer-events: none;
+    }
+
+    .ledger-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid rgba(110, 155, 215, 0.18);
+      padding-bottom: 10px;
+      margin-bottom: 24px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      color: rgba(135, 172, 215, 0.5);
+    }
+
+    .ledger-header .blotted-name {
+      position: relative;
+      color: transparent;
+      user-select: none;
+    }
+
+    .ledger-header .blotted-name::after {
+      content: "";
+      position: absolute;
+      inset: -4px -10px;
+      background: radial-gradient(ellipse at center, rgba(3, 8, 22, 0.96) 35%, rgba(12, 28, 60, 0.68) 75%, transparent 100%);
+      border-radius: 50%;
+      transform: rotate(-4deg);
+    }
+
+    .entry {
+      position: relative;
+      margin-bottom: 30px;
+      font-size: clamp(1.3rem, 2.25vw, 1.5rem);
+      line-height: 1.54;
+      color: var(--ink-main);
+      text-shadow: 0 0 1px rgba(175, 210, 250, 0.22);
+    }
+
+    .entry-date {
+      display: inline-block;
+      font-family: 'Nothing You Could Do', 'Caveat', cursive;
+      font-size: 0.92rem;
+      letter-spacing: 0.04em;
+      color: var(--ink-faded);
+      margin-bottom: 6px;
+      border-bottom: 1px dashed rgba(110, 155, 215, 0.22);
+    }
+
+    .entry p {
+      margin: 0 0 14px;
+    }
+
+    .entry--worn {
+      color: #a9c5e4;
+      transform: rotate(-0.35deg);
+    }
+
+    .entry--shaky {
+      font-family: 'Reenie Beanie', 'Caveat', cursive;
+      font-size: clamp(1.52rem, 2.75vw, 1.82rem);
+      line-height: 1.36;
+      color: #c5dcf5;
+      transform: rotate(-0.7deg);
+    }
+
+    .cold-ward {
+      color: #8cc4ff;
+      text-shadow: 0 0 10px rgba(96, 165, 250, 0.25);
+    }
+
+    .struck {
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+      text-decoration-color: rgba(14, 32, 66, 0.95);
+      color: rgba(120, 155, 195, 0.52);
+    }
+
+    .smudge-reveal {
+      position: relative;
+      display: inline-block;
+      padding: 0 6px;
+      cursor: help;
+      color: rgba(110, 155, 215, 0.2);
+      transition: color 0.55s ease, text-shadow 0.55s ease;
+    }
+
+    .smudge-reveal::before {
+      content: "";
+      position: absolute;
+      inset: -3px -6px;
+      background:
+        radial-gradient(ellipse at 30% 50%, rgba(2, 6, 18, 0.95) 10%, rgba(11, 27, 58, 0.88) 65%, transparent 100%),
+        radial-gradient(ellipse at 75% 45%, rgba(3, 8, 20, 0.92) 20%, transparent 90%);
+      border-radius: 45% 55% 48% 52%;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+      z-index: 1;
+    }
+
+    .smudge-reveal span {
+      position: relative;
+      z-index: 2;
+    }
+
+    .smudge-reveal:hover,
+    .smudge-reveal.lit {
+      color: rgba(162, 202, 245, 0.88);
+      text-shadow: 0 0 8px rgba(100, 170, 255, 0.28);
+    }
+
+    .smudge-reveal:hover::before,
+    .smudge-reveal.lit::before {
+      opacity: 0.4;
+    }
+
+    .ink-blot {
+      position: absolute;
+      pointer-events: none;
+      border-radius: 48% 52% 60% 40% / 55% 44% 56% 45%;
+      background: radial-gradient(circle at 42% 45%, rgba(2, 6, 18, 0.96) 25%, rgba(16, 40, 84, 0.55) 68%, transparent 100%);
+      filter: blur(0.6px);
+    }
+
+    .blot-1 {
+      width: 68px;
+      height: 54px;
+      top: 145px;
+      right: 32px;
+      transform: rotate(18deg);
+      opacity: 0.72;
+    }
+
+    .blot-2 {
+      width: 112px;
+      height: 82px;
+      bottom: 135px;
+      left: 14px;
+      transform: rotate(-14deg);
+      opacity: 0.46;
+    }
+
+    .tally-box {
+      margin: 22px 0 28px;
+      padding: 14px 18px;
+      border-left: 2px solid rgba(110, 165, 235, 0.28);
+      background: rgba(5, 11, 24, 0.45);
+      font-family: 'Reenie Beanie', 'Caveat', cursive;
+      font-size: 1.44rem;
+      line-height: 1.35;
+      color: #88a9cf;
+      max-width: 455px;
+      transform: rotate(-0.8deg);
+    }
+
+    .tally-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px dotted rgba(105, 150, 210, 0.14);
+      padding: 2px 0;
+    }
+
+    .tally-row:last-child {
+      border-bottom: none;
+      margin-top: 6px;
+      color: #b7d7fb;
+    }
+
+    .scratched-marks {
+      letter-spacing: 2px;
+      color: rgba(130, 175, 230, 0.65);
+    }
+
+    .life-word {
+      display: inline-block;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      font-size: 1.32rem;
+      padding: 2px 10px;
+      border: 1px solid rgba(130, 185, 250, 0.35);
+      color: #d6e9ff;
+      background: rgba(15, 36, 74, 0.45);
+      transform: rotate(-1.5deg);
+    }
+
+    .scrap-anchor {
+      position: relative;
+      margin-top: 34px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .torn-scrap {
+      position: relative;
+      width: 100%;
+      max-width: 485px;
+      padding: 18px 22px 20px;
+      background: linear-gradient(155deg, #0d1a33 0%, #071022 100%);
+      border: 1px solid rgba(115, 165, 230, 0.2);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.72);
+      cursor: pointer;
+      transform: rotate(-1.6deg) translateY(0);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+      clip-path: polygon(
+        1% 2%, 18% 0%, 42% 3%, 68% 0.5%, 89% 2.5%, 99% 0%,
+        100% 34%, 98.5% 68%, 100% 98%,
+        82% 100%, 54% 97.5%, 24% 100%, 2% 98%,
+        0% 62%, 1.5% 28%
+      );
+    }
+
+    .torn-scrap:hover {
+      transform: rotate(-0.8deg) translateY(-3px);
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.85), 0 0 22px rgba(80, 145, 230, 0.08);
+    }
+
+    .scrap-prompt {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 0.92rem;
+      letter-spacing: 0.06em;
+      color: rgba(145, 185, 235, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .scrap-prompt::after {
+      content: "unfold";
+      font-style: normal;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      padding: 2px 8px;
+      border: 1px solid rgba(125, 175, 240, 0.28);
+      color: rgba(160, 200, 245, 0.75);
+    }
+
+    .torn-scrap.open .scrap-prompt::after {
+      content: "fold back";
+    }
+
+    .scrap-body {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 0.6s ease, opacity 0.5s ease, margin-top 0.4s ease;
+      font-family: 'Reenie Beanie', 'Caveat', cursive;
+      font-size: 1.52rem;
+      line-height: 1.38;
+      color: #c7dff8;
+    }
+
+    .torn-scrap.open .scrap-body {
+      max-height: 460px;
+      opacity: 1;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(120, 170, 230, 0.22);
+    }
+
+    .hint-whisper {
+      margin-top: 18px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      color: rgba(110, 145, 190, 0.42);
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      .journal-page {
+        padding: 32px 22px 46px 38px;
+      }
+      .margin-rule {
+        left: 26px;
+      }
+      .binding-holes {
+        left: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="motes" aria-hidden="true"></div>
+
+  <!--
+    still sitting by the gate. still nobody coming to take the keys.
+  -->
+
+  <main class="desk">
+    <article class="journal-wrap">
+      <section class="journal-page" aria-label="Handwritten Gatehouse Ledger">
+        <div class="paper-grain" aria-hidden="true"></div>
+        <div class="margin-rule" aria-hidden="true"></div>
+        <div class="fold-crease" aria-hidden="true"></div>
+
+        <div class="binding-holes" aria-hidden="true">
+          <div class="hole"></div>
+          <div class="hole"></div>
+          <div class="hole"></div>
+          <div class="hole"></div>
+        </div>
+
+        <div class="ink-blot blot-1" aria-hidden="true"></div>
+        <div class="ink-blot blot-2" aria-hidden="true"></div>
+
+        <header class="ledger-header">
+          <span>Regitube Keep &mdash; Gatehouse Watch</span>
+          <span>Warden: <span class="blotted-name" title="Ink spilled heavily over the signature">____</span></span>
+        </header>
+
+        <!-- Entry 1 -->
+        <div class="entry">
+          <div class="entry-date">six weeks past the border horns</div>
+          <p>
+            the war is over. everyone left inside these walls knows it's over. both kings are dead, and yet here i am, sitting in this same chair with the keys on my belt like nothing happened.
+          </p>
+          <p>
+            the kid in cell 3 ran for the gate last night. he wasn't even a fighter, just some scared runner who finally snapped. i yelled at him to stop. i told him please, just get back behind the line. he kept running and the second his boot got close to the seam, <span class="cold-ward">that mark under my ribs</span> tightened so cold i couldn't breathe until i put him down.
+          </p>
+          <p>
+            had to drag him back inside myself before dawn. i keep telling myself i didn't have a choice. i did. i just didn't want to die.
+          </p>
+        </div>
+
+        <!-- Entry 2 -->
+        <div class="entry entry--worn">
+          <div class="entry-date">lost count of the days</div>
+          <p>
+            the things from downstairs got into the east block while i was asleep.
+          </p>
+          <p>
+            martin in 4 had eleven days left. eleven. he used to save bread crusts for the rats because he said the silence got to him. old hal in 7 only had four days. neither of them ever touched a lock or gave me a word of trouble. they listened to me. they actually believed me when i told them just stay put, keep your head down, you'll go home next week.
+          </p>
+          <p>
+            and those things tore them apart before i even made it down the stairs.
+            <span class="smudge-reveal" tabindex="0"><span>i kept them locked in their cages so i could live, and i might as well have held the door open for the monsters myself.</span></span>
+          </p>
+          <p>
+            went down to the study after. the mage isn't breathing anymore. i thought maybe if he was gone the binding on the stone would finally go cold and i could pull the bar off the gate.
+          </p>
+          <p>
+            nothing happened. <span class="struck">the king is dead, why does it still work.</span> killing him didn't bring martin back and it didn't open the door.
+          </p>
+        </div>
+
+        <!-- Margin Tallies -->
+        <aside class="tally-box" aria-label="Cell tallies">
+          <div class="tally-row">
+            <span>cell 02 &mdash; <span class="struck">19 days</span></span>
+            <span class="scratched-marks"><s>||||</s> <s>||||</s> <s>||||</s> |||| (gone)</span>
+          </div>
+          <div class="tally-row">
+            <span>cell 04 (martin) &mdash; <span class="struck">11 days</span></span>
+            <span class="scratched-marks"><s>||||</s> <s>||||</s> | (gone)</span>
+          </div>
+          <div class="tally-row">
+            <span>cell 07 (hal) &mdash; <span class="struck">4 days</span></span>
+            <span class="scratched-marks">|||| (gone)</span>
+          </div>
+          <div class="tally-row">
+            <span>wet cells &mdash; hyrax</span>
+            <span>still breathing</span>
+          </div>
+        </aside>
+
+        <!-- Entry 3 -->
+        <div class="entry entry--shaky">
+          <div class="entry-date">late, hands stiff</div>
+          <p>
+            there's nobody left in the blocks now except the hyrax mercenaries down in the wet cells. they haven't woken up yet.
+          </p>
+          <p>
+            i dragged the heavy roster out to check their release dates. figured when they wake up i could whisper the number through the bars, tell them just hold on, just stay alive till the ink runs out, please don't rush the door&mdash;
+          </p>
+          <p>
+            there's no date.
+          </p>
+          <p>
+            just one word written beside every name: <span class="life-word">LIFE</span>
+          </p>
+          <p>
+            i sat staring at that page till my candle went out. you can beg someone to survive four days. i couldn't even keep four days alive. what am i supposed to say to people who aren't ever allowed to leave.
+          </p>
+        </div>
+
+        <!-- Folded / Tucked Scrap -->
+        <div class="scrap-anchor">
+          <div class="torn-scrap" id="tornScrap" role="button" tabindex="0" aria-expanded="false">
+            <div class="scrap-prompt">
+              <span>a torn slip tucked into the spine</span>
+            </div>
+            <div class="scrap-body">
+              <p style="margin: 0 0 10px;">
+                my hands won't stop shaking enough to wipe my cuffs clean. i am so tired of scraping bodies off the stone who never did anything to deserve it.
+              </p>
+              <p style="margin: 0 0 10px;">
+                if those mercenaries wake up, i'm going to keep them breathing. i don't care anymore. i'll walk the halls, i'll keep those things off their backs, i won't watch another person die in the dark for nothing.
+              </p>
+              <p style="margin: 0;">
+                <span class="smudge-reveal" tabindex="0"><span>god help me, i just hope they never make it to the gate. because i hate myself for knowing i'm still too scared to die for them.</span></span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </article>
+
+    <p class="hint-whisper">Angle the light over the blotted ink, or unfold the scrap tucked below.</p>
+  </main>
+
+  <script>
+    const root = document.documentElement;
+    window.addEventListener('pointermove', (e) => {
+      const x = (e.clientX / window.innerWidth) * 100;
+      const y = (e.clientY / window.innerHeight) * 100;
+      root.style.setProperty('--mx', x.toFixed(1) + '%');
+      root.style.setProperty('--my', y.toFixed(1) + '%');
+    });
+
+    document.querySelectorAll('.smudge-reveal').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        el.classList.toggle('lit');
+      });
+    });
+
+    const scrap = document.getElementById('tornScrap');
+    const toggleScrap = () => {
+      const isOpen = scrap.classList.toggle('open');
+      scrap.setAttribute('aria-expanded', String(isOpen));
+    };
+
+    scrap.addEventListener('click', toggleScrap);
+    scrap.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleScrap();
+      }
+    });
+  </script>
+</body>
+</html>
